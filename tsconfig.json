@@ -36,8 +36,6 @@
     "next-env.d.ts"
   ],
   "exclude": [
-    "node_modules",
-    ".next-integration",
-    ".next-build-check"
+    "node_modules"
   ]
 }

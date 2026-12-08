@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Map as MapLibre, NavigationControl, ScaleControl, type GeoJSONSource } from 'maplibre-gl';
-import type { FeatureCollection, Feature, Geometry } from 'geojson';
+import type { FeatureCollection, Feature } from 'geojson';
 import { createMapStyle } from '@/lib/maps/style';
 import type { Annotation, Coordinates } from '@/lib/local/types';
 import 'maplibre-gl/dist/maplibre-gl.css';

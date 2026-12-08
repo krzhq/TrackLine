@@ -1,14 +1,9 @@
 node_modules/
-dist/
-.venv/
-__pycache__/
-*.py[cod]
-backend/.env
+.next/
+.next-*/
+.data/
 .env
 .env.local
 .env.*.local
-.data/
-.next/
-.next-*/
 supabase/trackline-dump.sql
 supabase/trackline-public.sql
