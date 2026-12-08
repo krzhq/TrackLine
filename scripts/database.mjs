@@ -9,7 +9,7 @@ const command=process.argv[2]||'check';
 let database;
 try {
   if(!process.env.DATABASE_URL)throw new Error('Set DATABASE_URL to the PostgreSQL connection URI from Supabase Connect.');
-  database=createPostgresDatabase(process.env.DATABASE_URL);
+  database=createPostgresDatabase(process.env.DATABASE_URL,{migrate:command==='init'||command==='import'});
   if(command==='check') {
     const result=await database.get('SELECT 1 AS connected');
     if(result?.connected!==1)throw new Error('Database check failed.');

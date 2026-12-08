@@ -10,9 +10,9 @@ export async function getApplicationStore() {
     if(process.env.RENDER||process.env.VERCEL)throw new Error('DATABASE_URL is required on the hosted backend.');
     return getSQLiteStore();
   }
-  if(!shared.tracklineCloud||shared.tracklineCloudKey!==connection){
+  if(!shared.tracklineCloud||shared.tracklineCloudKey!==connection+'|public-v1'){
     const previous=shared.tracklineCloud;
-    shared.tracklineCloudKey=connection;
+    shared.tracklineCloudKey=connection+'|public-v1';
     const database=createPostgresDatabase(connection);
     const hash=process.env.TRACKLINE_COORDINATOR_PASSWORD_HASH;
     const pending=createAsyncStore(database,hash?{email:'poisk@gmail.com',name:'Артём Иванов Иванович',hash}:undefined);

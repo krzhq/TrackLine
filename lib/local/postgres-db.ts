@@ -12,7 +12,7 @@ export type AsyncDatabase = {
   run(sql:string,...values:unknown[]):Promise<void>;
   transaction<T>(action:()=>Promise<T>):Promise<T>;
 };
-export function createPostgresDatabase(connectionString:string):AsyncDatabase {
+export function createPostgresDatabase(connectionString:string,options:{migrate?:boolean}={}):AsyncDatabase {
   const url=new URL(connectionString);
   if(!['postgres:','postgresql:'].includes(url.protocol))throw new Error('DATABASE_URL must be a PostgreSQL connection URI, not a project HTTPS URL.');
   const local=['localhost','127.0.0.1','[::1]'].includes(url.hostname);
@@ -27,13 +27,18 @@ export function createPostgresDatabase(connectionString:string):AsyncDatabase {
   const context=new AsyncLocalStorage<pg.PoolClient>();
   function sql(text:string){
     let index=0;
-    return text.replace(/\?/g,()=>`$${++index}`).replace(/\b(FROM|JOIN|INTO|UPDATE|REFERENCES)\s+(users|sessions|searches|members|media|annotations|messages|notifications)\b/gi,'$1 trackline_app.$2');
+    return text.replace(/\?/g,()=>`$${++index}`).replace(/\b(FROM|JOIN|INTO|UPDATE|REFERENCES)\s+(users|sessions|searches|members|media|annotations|messages|notifications)\b/gi,'$1 public.$2');
   }
   async function query(text:string,values:unknown[]=[]){return (context.getStore()||pool).query(sql(text),values.map(value=>value instanceof Uint8Array?Buffer.from(value):value))}
   const database:AsyncDatabase={
     async initialize(){
-      const schema=await readFile(join(process.cwd(),'supabase/cloud/001_trackline.sql'),'utf8');
-      await database.transaction(async()=>{await context.getStore()!.query(schema)});
+      if(options.migrate){
+        const schema=await readFile(join(process.cwd(),'supabase/cloud/001_trackline.sql'),'utf8');
+        await database.transaction(async()=>{await context.getStore()!.query(schema)});
+        return;
+      }
+      const result=await query("SELECT count(*)::int AS count FROM information_schema.tables WHERE table_schema='public' AND table_name IN ('users','sessions','searches','members','media','annotations','messages','notifications')");
+      if(result.rows[0].count!==8)throw new Error('Run supabase/trackline-public.sql in Supabase SQL Editor first.');
     },
     async close(){await pool.end()},
     async get(text,...values){return (await query(text,values)).rows[0]},

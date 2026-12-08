@@ -7,7 +7,7 @@ import { passwordHash, AppError } from '../lib/local/credentials.ts';
 
 async function setup(){
   const sqlite=new DatabaseSync(':memory:');
-  const schema=readFileSync(new URL('../supabase/cloud/001_trackline.sql',import.meta.url),'utf8').split('\n').filter(line=>!/^\s*(CREATE SCHEMA|REVOKE|ALTER TABLE)/.test(line)).join('\n').replaceAll('trackline_app.','').replaceAll('BYTEA','BLOB');
+  const schema=readFileSync(new URL('../supabase/cloud/001_trackline.sql',import.meta.url),'utf8').split('\n').filter(line=>/^\s*CREATE (TABLE|UNIQUE INDEX|INDEX)/.test(line)).join('\n').replaceAll('public.','').replaceAll('BYTEA','BLOB');
   let depth=0;
   const db={
     async initialize(){sqlite.exec(schema)},async close(){sqlite.close()},

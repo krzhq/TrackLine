@@ -11,3 +11,4 @@ backend/.env
 .next/
 .next-*/
 supabase/trackline-dump.sql
+supabase/trackline-public.sql

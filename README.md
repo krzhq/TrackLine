@@ -1,5 +1,16 @@
 # Trackline
 
+### Текущая схема Supabase
+
+Таблицы приложения находятся в `public`: `users`, `sessions`, `searches`, `members`,
+`media`, `annotations`, `messages`, `notifications`.
+Выполните локальный файл `supabase/trackline-public.sql` целиком в Supabase SQL Editor.
+Он создаёт таблицы, переносит существующие таблицы из `trackline_app` и добавляет
+сохранённые данные. Дамп содержит личные данные и исключён из Git.
+После выполнения SQL перезапустите backend или сделайте Redeploy в Render.
+Backend использует PostgreSQL из `DATABASE_URL`; поиски, чаты и уведомления
+обновляются на сайте каждые 4 секунды. Запуск backend сам не выполняет миграцию.
+
 ## Текущий локальный запуск
 
 Нужен Node.js 22.13 или новее (на этом компьютере используется Node.js 24).
