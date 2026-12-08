@@ -57,26 +57,23 @@ npm run db:import
 
 ## Деплой
 
-Файлы проекта находятся в корне GitHub-репозитория. Root Directory у обоих сервисов оставьте пустым.
+Приложение целиком размещается на Render: один Web Service Next.js обслуживает и интерфейс, и API. Отдельный frontend/backend-сервис не нужен. PostgreSQL размещается в Supabase; Supabase здесь используется как база данных, а не как хостинг приложения.
 
-### Render — backend
+Подключите GitHub-репозиторий к Render и создайте Web Service из корня репозитория (Root Directory оставьте пустым). Настройки сборки и запуска:
 
 - Runtime: Node.js 24.
-- Build: `npm ci && npm run build`.
-- Start: `npm run start -- --hostname 0.0.0.0 --port $PORT`.
-- Health Check: `/api/health`.
-- ENV: `DATABASE_URL`, `FRONTEND_ORIGIN`, `DGIS_API_KEY`; при необходимости — `TRACKLINE_COORDINATOR_PASSWORD_HASH` и `DATABASE_SSL_CA`.
+- Build Command: `npm ci && npm run build`.
+- Start Command: `npm run start -- --hostname 0.0.0.0 --port $PORT`.
 
-Конфигурация находится в `render.yaml`. Таблицы PostgreSQL должны быть созданы до запуска.
+В переменных окружения Render задайте:
 
-### Vercel — frontend
+- `DATABASE_URL` — строка PostgreSQL из Supabase → Connect; для Render используйте Session pooler.
+- `DGIS_API_KEY` — ключ API 2ГИС.
+- `TRACKLINE_COORDINATOR_PASSWORD_HASH` — при необходимости задать начальный пароль координатора.
+- `FRONTEND_ORIGIN` — публичный URL Render-сервиса, если он отличается от origin запросов.
+- `DATABASE_SSL_CA` — только если требуется переопределить встроенный сертификат Supabase.
 
-- Framework: Next.js, Node.js 24.
-- Install: `npm ci`.
-- Build: `npm run build`.
-- ENV: `BACKEND_URL=https://ваш-backend.onrender.com`.
-
-Конфигурация находится в `vercel.json`. При заданном `BACKEND_URL` все `/api/*` передаются на Render. На Render эта переменная должна отсутствовать. Значение `FRONTEND_ORIGIN` на Render должно точно совпадать с адресом фронтенда, например `https://trackline.vercel.app`.
+SQL-схему и начальные данные настройте в Supabase согласно разделу «Supabase PostgreSQL» выше. После деплоя интерфейс и API доступны по одному публичному URL Render.
 
 ## Проверки
 
