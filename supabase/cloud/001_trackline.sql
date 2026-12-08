@@ -1,0 +1,25 @@
+-- Current application data. This private schema is not exposed through the Data API.
+CREATE SCHEMA IF NOT EXISTS trackline_app;
+REVOKE ALL ON SCHEMA trackline_app FROM PUBLIC;
+CREATE TABLE IF NOT EXISTS trackline_app.users(id TEXT PRIMARY KEY,email TEXT NOT NULL UNIQUE,name TEXT NOT NULL,password_hash TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN ('user','coordinator')));
+CREATE UNIQUE INDEX IF NOT EXISTS one_coordinator ON trackline_app.users(role) WHERE role='coordinator';
+CREATE TABLE IF NOT EXISTS trackline_app.sessions(token TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES trackline_app.users(id),expires BIGINT NOT NULL);
+CREATE TABLE IF NOT EXISTS trackline_app.searches(id TEXT PRIMARY KEY,creator_id TEXT NOT NULL REFERENCES trackline_app.users(id),draft TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',decision_note TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS trackline_app.members(search_id TEXT NOT NULL REFERENCES trackline_app.searches(id),user_id TEXT NOT NULL REFERENCES trackline_app.users(id),PRIMARY KEY(search_id,user_id));
+CREATE TABLE IF NOT EXISTS trackline_app.media(id TEXT PRIMARY KEY,search_id TEXT NOT NULL REFERENCES trackline_app.searches(id),author_id TEXT NOT NULL REFERENCES trackline_app.users(id),channel TEXT NOT NULL,mime TEXT NOT NULL,content BYTEA NOT NULL);
+CREATE TABLE IF NOT EXISTS trackline_app.annotations(id TEXT PRIMARY KEY,search_id TEXT NOT NULL REFERENCES trackline_app.searches(id),author_id TEXT NOT NULL REFERENCES trackline_app.users(id),geometry TEXT NOT NULL,kind TEXT NOT NULL,note TEXT NOT NULL,media_id TEXT REFERENCES trackline_app.media(id),created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS trackline_app.messages(id TEXT PRIMARY KEY,search_id TEXT NOT NULL REFERENCES trackline_app.searches(id),author_id TEXT NOT NULL REFERENCES trackline_app.users(id),body TEXT NOT NULL,channel TEXT NOT NULL,kind TEXT NOT NULL,media_id TEXT REFERENCES trackline_app.media(id),annotation_id TEXT REFERENCES trackline_app.annotations(id),created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS trackline_app.notifications(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES trackline_app.users(id),search_id TEXT NOT NULL REFERENCES trackline_app.searches(id),body TEXT NOT NULL,created_at TEXT NOT NULL,read INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS messages_search ON trackline_app.messages(search_id,created_at);
+CREATE INDEX IF NOT EXISTS notifications_user ON trackline_app.notifications(user_id,created_at);
+CREATE INDEX IF NOT EXISTS annotations_search ON trackline_app.annotations(search_id);
+CREATE INDEX IF NOT EXISTS sessions_expiry ON trackline_app.sessions(expires);
+REVOKE ALL ON ALL TABLES IN SCHEMA trackline_app FROM PUBLIC;
+ALTER TABLE trackline_app.users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE trackline_app.sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE trackline_app.searches ENABLE ROW LEVEL SECURITY;
+ALTER TABLE trackline_app.members ENABLE ROW LEVEL SECURITY;
+ALTER TABLE trackline_app.media ENABLE ROW LEVEL SECURITY;
+ALTER TABLE trackline_app.annotations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE trackline_app.messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE trackline_app.notifications ENABLE ROW LEVEL SECURITY;

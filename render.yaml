@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: trackline-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run db:init && npm run start -- --hostname 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      - key: DATABASE_URL
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: TRACKLINE_COORDINATOR_PASSWORD_HASH
+        sync: false
+      - key: DGIS_API_KEY
+        sync: false

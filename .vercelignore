@@ -1,0 +1,9 @@
+.data
+.venv
+.next*
+node_modules
+.env*
+!.env.example
+backend
+dist
+tests

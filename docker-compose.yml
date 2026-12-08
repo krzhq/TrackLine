@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: trackline
+      POSTGRES_USER: trackline
+      POSTGRES_PASSWORD: trackline
+    volumes:
+      - trackline_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trackline -d trackline"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  api:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+    command: sh -c "pip install -r requirements.txt && uvicorn main:app --host 0.0.0.0 --port 8000 --reload"
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://trackline:trackline@db:5432/trackline
+      FRONTEND_ORIGIN: http://localhost:5173
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  trackline_db:

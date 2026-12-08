@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.py[cod]
+backend/.env
+.env
+.env.local
+.env.*.local
+.data/
+.next/
+.next-*/
+supabase/trackline-dump.sql
